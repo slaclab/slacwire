@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import getpass
 import json
+import os
 import sqlite3
 from dataclasses import dataclass, fields
 from pathlib import Path
@@ -50,9 +51,18 @@ class WireConfig:
 def _connect(db_path: Path | None = None) -> sqlite3.Connection:
     path = db_path or _DB_PATH
     path.parent.mkdir(parents=True, exist_ok=True)
+    is_new = not path.exists()
     conn = sqlite3.connect(str(path), timeout=5.0)
-    conn.execute("PRAGMA journal_mode=WAL")
+    # Rollback journal, not WAL: the DB is shared by multiple Unix accounts
+    # (physics, softegr) on NFS.  WAL leaves persistent -wal/-shm files owned
+    # by whoever opened first, which locks out every other account.
+    conn.execute("PRAGMA journal_mode=DELETE")
     conn.execute(_SCHEMA)
+    if is_new:
+        try:
+            os.chmod(path, 0o664)
+        except OSError:
+            pass
     return conn
 
 
