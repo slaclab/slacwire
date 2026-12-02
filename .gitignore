@@ -45,3 +45,6 @@ Thumbs.db
 *.png
 # Help-file images (shipped with the package)
 !slacwire/GoodProfile.png
+
+# Local run-registry exports
+slacwire/registry/*.csv
