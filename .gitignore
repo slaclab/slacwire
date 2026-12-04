@@ -45,3 +45,8 @@ Thumbs.db
 *.png
 # Help-file images (shipped with the package)
 !slacwire/GoodProfile.png
+# TMIT Loss selection records (supporting plots)
+!tmitloss_selection/**/*.png
+
+# Local run-registry exports
+slacwire/registry/*.csv
